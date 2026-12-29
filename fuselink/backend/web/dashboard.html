@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My files: Fuselink</title>
+  <link rel="icon" href="{root}icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{root}style.css">
+  <script src="{root}settings.js"></script>
+</head>
+<body data-max-mb="{max_mb}" data-aws="{aws}" class="board">
+  <header class="nav">
+    <a class="brand" href="{root}home"><img src="{root}icon.svg" alt="" width="34" height="34">Fuselink</a>
+    <nav><a href="{root}home">Send a file</a><a href="{root}dashboard" aria-current="page">My files</a></nav>
+  </header>
+
+  <main class="board-main">
+    <h1>Still burning</h1>
+    <p class="board-lead">Files you sent from this browser. Each fuse shows the time left.</p>
+    <p class="message" id="message" role="status"></p>
+    <ul class="files" id="files"></ul>
+    <div class="empty" id="empty" hidden>
+      <p>Nothing is burning right now. Files you send will show up here until they expire.</p>
+      <a class="button big" href="{root}home">Send a file</a>
+    </div>
+
+    <section class="ashes" id="ashes" hidden>
+      <h2>Burned</h2>
+      <p>Destroyed files and their certificates. This list is kept for 30 days.</p>
+      <ul id="burned"></ul>
+    </section>
+
+    <section class="totals">
+      <h2>Everyone on this server</h2>
+      <dl id="stats"></dl>
+      <figure class="activity">
+        <figcaption>
+          <h3>Last 7 days</h3>
+          <p class="legend"><span><i class="up"></i>Files sent</span><span><i class="down"></i>Downloads</span></p>
+        </figcaption>
+        <div class="chart" id="chart"></div>
+        <details>
+          <summary>Show the numbers as a table</summary>
+          <table><thead><tr><th>Day</th><th>Files sent</th><th>Downloads</th></tr></thead><tbody id="chart-table"></tbody></table>
+        </details>
+      </figure>
+    </section>
+  </main>
+
+  <template id="row">
+    <li>
+      <div class="file-title"><a class="file-name" target="_blank" rel="noopener"></a><span class="file-meta"></span><span class="file-reactions"></span></div>
+      <div class="fuse"></div>
+      <output class="file-time"></output>
+      <div class="file-actions">
+        <button class="button small copy" type="button">Copy link</button>
+        <button class="text-button delete" type="button">Delete</button>
+      </div>
+    </li>
+  </template>
+  <script type="module" src="{root}dashboard.js"></script>
+  <script type="module" src="{root}sides.js"></script>
+</body>
+</html>
