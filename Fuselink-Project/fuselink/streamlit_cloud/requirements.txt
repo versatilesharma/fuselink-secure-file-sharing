@@ -1,0 +1,5 @@
+# Used by Streamlit Community Cloud. For a laptop, use ../requirements.txt.
+streamlit==1.69.0
+starlette==1.7.0
+boto3==1.45.9
+moto[dynamodb,s3]==5.2.7

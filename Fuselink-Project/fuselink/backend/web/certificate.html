@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certificate of destruction: Fuselink</title>
+  <link rel="icon" href="{root}icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{root}style.css">
+  <script src="{root}settings.js"></script>
+</head>
+<body data-max-mb="{max_mb}" data-aws="{aws}" data-transport="{transport}" class="receive certificate-page">
+  <header class="nav">
+    <a class="brand" href="{root}home"><img src="{root}icon.svg" alt="" width="34" height="34">Fuselink</a>
+    <nav><a href="{root}home">Send a file</a><a href="{root}dashboard">My files</a></nav>
+  </header>
+
+  <main class="receive-main">
+    <div class="rays" aria-hidden="true"></div>
+    <article class="poster paper">
+      <p id="loading">Checking the signature…</p>
+      <div id="paper" hidden>
+        <div class="seal" id="seal" aria-hidden="true"></div>
+        <h1>Certificate of destruction</h1>
+        <p class="claim" id="claim">Fuselink deleted this file and then confirmed that it could no longer be found in storage.</p>
+        <p class="verdict" id="verdict" role="status"></p>
+        <div class="certificate-body">
+          <dl class="facts" id="facts"></dl>
+          <img class="code" id="code" alt="QR code that opens this certificate">
+        </div>
+        <p class="match-note" id="match"></p>
+        <div class="tools" id="tools">
+          <button type="button" class="button" id="copy">Copy link</button>
+          <button type="button" class="button" id="print">Print or save as PDF</button>
+          <button type="button" class="text-button" id="tamper">Try to forge it</button>
+        </div>
+        <p class="message" id="message" role="status"></p>
+        <p class="small-print">This covers the copy stored by Fuselink. It can't cover copies that people downloaded before the file was destroyed.</p>
+      </div>
+    </article>
+  </main>
+  <script type="module" src="{root}certificate.js"></script>
+  <script type="module" src="{root}sides.js"></script>
+</body>
+</html>

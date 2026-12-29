@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download a file: Fuselink</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="{root}icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{root}style.css">
+  <script src="{root}settings.js"></script>
+</head>
+<body data-max-mb="{max_mb}" data-aws="{aws}" data-transport="{transport}" class="receive">
+  <header class="nav">
+    <a class="brand" href="{root}home"><img src="{root}icon.svg" alt="" width="34" height="34">Fuselink</a>
+    <nav><a href="{root}home">Send a file</a><a href="{root}dashboard">My files</a></nav>
+  </header>
+
+  <main class="receive-main">
+    <div class="rays" aria-hidden="true"></div>
+    <section class="poster" id="poster" aria-live="polite">
+      <div id="live" hidden>
+        <div class="emblem" id="emblem" aria-hidden="true"></div>
+        <p class="poster-intro">Someone sent you</p>
+        <h1 id="name"></h1>
+        <p id="details"></p>
+        <p class="smoke-note" id="note" hidden></p>
+        <div class="fuse" id="fuse"></div>
+        <p class="timer"><output id="timer"></output> until it burns out</p>
+        <form id="get">
+          <div class="field" id="password-field" hidden>
+            <label for="password">Password from the sender</label>
+            <input id="password" type="password" maxlength="128" autocomplete="off">
+          </div>
+          <button class="button big">Download file</button>
+          <p class="lock-note">Encrypted. It is unlocked here, on your device.</p>
+          <p class="message" id="message" role="status"></p>
+        </form>
+        <img class="preview" id="preview" alt="Preview of the downloaded picture" hidden>
+        <div class="reactions" id="reactions" hidden>
+          <p id="reaction-text">Tell the sender what you think</p>
+          <div id="reaction-row"></div>
+        </div>
+      </div>
+      <div id="capsule" hidden>
+        <div class="wax-box" id="wax-box" aria-hidden="true"></div>
+        <h1>A sealed time capsule</h1>
+        <p>Something is waiting for you. It opens on <b id="opens"></b>.</p>
+        <div class="count" id="count" role="timer"></div>
+        <p id="then"></p>
+        <button type="button" class="button" id="calendar">Add to calendar</button>
+      </div>
+      <div id="gone" hidden>
+        <svg class="burnt" viewBox="0 0 160 150" aria-hidden="true">
+          <path class="smoke" d="M46 52C30 40 62 32 46 18S58 4 50 0" fill="none" stroke="#1d1552" stroke-width="5" stroke-linecap="round"/>
+          <path d="M52 72 138 138" stroke="#1d1552" stroke-width="18" stroke-linecap="round"/>
+          <path d="M74 89 138 138" stroke="#ffc629" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="49" cy="69" r="15" fill="#1d1552"/>
+        </svg>
+        <h1 id="gone-title">This link has burned out</h1>
+        <p id="gone-text"></p>
+        <a class="button big" href="{root}home">Send a file</a>
+      </div>
+      <p id="loading">Looking for the file…</p>
+    </section>
+  </main>
+  <script type="module" src="{root}download.js"></script>
+  <script type="module" src="{root}sides.js"></script>
+</body>
+</html>

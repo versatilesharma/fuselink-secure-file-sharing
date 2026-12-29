@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuselink: send files on a timer</title>
+  <meta name="description" content="Share a file with a link that burns out when you say so.">
+  <link rel="icon" href="{root}icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{root}style.css">
+  <script src="{root}settings.js"></script>
+</head>
+<body data-max-mb="{max_mb}" data-aws="{aws}" data-transport="{transport}" class="home">
+  <header class="nav">
+    <a class="brand" href="{root}home"><img src="{root}icon.svg" alt="" width="34" height="34">Fuselink</a>
+    <nav><a href="#how">How it works</a><a href="{root}dashboard">My files</a></nav>
+  </header>
+
+  <main>
+    <form class="hero" id="sender" data-step="choose" data-design="classic">
+      <div class="pitch">
+        <h1 id="headline" tabindex="-1">Send it. Then watch it burn.</h1>
+        <p id="lead">Put a file in the box and pick how long the fuse should be. When it burns out, the link dies and the file is deleted.</p>
+
+        <fieldset class="designs" id="designs">
+          <legend>Box design</legend>
+          <div class="design-row" id="design-row"></div>
+        </fieldset>
+
+        <div class="share" id="share" hidden>
+          <label for="link">Your share link</label>
+          <div class="link-row">
+            <input id="link" readonly>
+            <button type="button" class="button" id="copy">Copy link</button>
+          </div>
+          <p class="sealed-note" id="sealed-note" hidden>Sealed as a time capsule. Nobody can open it early, not even you.</p>
+          <a class="button big" id="certificate" target="_blank" rel="noopener" hidden>View the certificate</a>
+          <p class="share-actions">
+            <a id="open" target="_blank" rel="noopener">Open the download page</a>
+            <button type="button" class="text-button" id="blow-open" hidden>Blow it out</button>
+            <button type="button" class="text-button" id="again">Send another file</button>
+          </p>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="rays" aria-hidden="true"></div>
+        <label class="matchbox" id="box">
+          <input type="file" id="file" class="visually-hidden">
+          <span class="drawer">
+            <span class="matches" aria-hidden="true"></span>
+            <span class="slip"><b id="slip-name"></b><span id="slip-size"></span></span>
+          </span>
+          <span class="sleeve">
+            <span class="label">
+              <span class="emblem" id="emblem" aria-hidden="true"></span>
+              <strong>Fuselink</strong>
+              <span class="prompt" id="prompt">Drop a file here or click to choose</span>
+              <small>Holds one file, up to {max_mb} MB</small>
+            </span>
+            <span class="striker" aria-hidden="true"></span>
+          </span>
+        </label>
+        <div class="strike" id="strike">
+          <svg class="match" id="match" viewBox="0 0 170 44" width="170" height="44" aria-hidden="true">
+            <path class="flame" d="M20 -26C36 -12 44 6 32 20 22 30 4 26 4 10 4 0 12 -4 12 -14c5 2 8 6 8 10 2-6 2-14 0-22Z" fill="#e3175f" stroke="#1d1552" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M26 22H162" stroke="#1d1552" stroke-width="16" stroke-linecap="round"/>
+            <path d="M28 22H161" stroke="#e7bd77" stroke-width="8" stroke-linecap="round"/>
+            <ellipse class="head" cx="20" cy="22" rx="15" ry="12" fill="#e3175f" stroke="#1d1552" stroke-width="4"/>
+          </svg>
+          <p>Drag the match along the strip to light your link</p>
+        </div>
+        <div class="seal big-seal" id="seal" aria-hidden="true" hidden></div>
+        <div class="qr" id="qr" hidden><img id="qr-image" alt="QR code for your share link"></div>
+      </div>
+
+      <div class="fuse-area">
+        <div class="fuse-head">
+          <label for="time" id="time-label">Fuse length</label>
+          <output id="time-text" for="time">1 hour</output>
+        </div>
+        <div class="fuse" id="fuse">
+          <input type="range" id="time" min="0" max="7" value="3" step="1">
+        </div>
+      </div>
+
+      <section class="blow" id="blow" aria-label="Blow it out" hidden>
+        <div>
+          <h2 id="blow-title">Blow into your microphone</h2>
+          <p id="blow-help">This destroys the file at once, and it can't be undone. The sound stays on this device.</p>
+        </div>
+        <div class="breath" aria-hidden="true"><i id="breath-level"></i><b id="breath-progress"></b></div>
+        <div class="blow-actions">
+          <button type="button" class="button" id="blow-button">Put it out without blowing</button>
+          <button type="button" class="text-button" id="blow-cancel">Keep it burning</button>
+        </div>
+      </section>
+
+      <div class="controls" id="controls">
+        <div class="field">
+          <label for="note">Secret message (optional)</label>
+          <input id="note" maxlength="200" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="password">Password (optional)</label>
+          <input id="password" type="password" maxlength="128" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="limit">Download limit</label>
+          <select id="limit">
+            <option value="0">Unlimited</option>
+            <option value="1">1 download</option>
+            <option value="5">5 downloads</option>
+            <option value="25">25 downloads</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="capsule">Opens</label>
+          <select id="capsule">
+            <option value="0">Right away</option>
+            <option value="60">In 1 minute</option>
+            <option value="3600">In 1 hour</option>
+            <option value="morning">Tomorrow at 9 am</option>
+            <option value="date">On a date I choose</option>
+          </select>
+          <input id="opens" type="datetime-local" aria-label="Opening date and time" hidden>
+        </div>
+        <button class="button big" id="create">Create link</button>
+      </div>
+      <p class="message" id="message" role="status"></p>
+    </form>
+
+    <section class="how" id="how">
+      <div class="how-head"><h2>What happens to your file</h2><button type="button" class="button" id="open-xray">Watch it in X-ray mode</button></div>
+      <ol>
+        <li><h3>Your browser locks the file</h3><p>It is encrypted before it leaves your device. The key is only in your share link, so we never see it.</p></li>
+        <li><h3>The file goes into private storage</h3><p>A Python function on AWS Lambda signs a 15-minute pass, and the locked file goes straight to Amazon S3.</p></li>
+        <li><h3>The fuse is lit</h3><p>DynamoDB records the exact second your link must stop working.</p></li>
+        <li><h3>Every download is checked</h3><p>Time left, password and download limit are all checked before the file is handed over.</p></li>
+        <li><h3>The file is destroyed</h3><p>A cleanup job deletes the burned-out file, checks that it is gone and signs a certificate for you.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer"><p>Fuselink is a cloud computing project built with Python and AWS.</p></footer>
+  <script type="module" src="{root}home.js"></script>
+  <script type="module" src="{root}sides.js"></script>
+</body>
+</html>
