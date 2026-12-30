@@ -2,7 +2,7 @@
 
 **End-to-end encrypted file sharing with verifiable deletion, built with Python and designed for AWS serverless.**
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB) ![AWS](https://img.shields.io/badge/AWS-serverless-FF9900) ![Tests](https://img.shields.io/badge/tests-43-0A8F7F)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB) ![AWS](https://img.shields.io/badge/AWS-serverless-FF9900) ![Tests](https://img.shields.io/badge/tests-45-0A8F7F)
 
 Files shared online often stay there long after anyone needs them. Fuselink gives every file a limited life. Put a file in the matchbox, choose how long the fuse should burn, and strike the match to create a link. When the fuse burns out, the link stops working, the file is destroyed, and you receive a signed certificate.
 
@@ -20,9 +20,11 @@ Files shared online often stay there long after anyone needs them. Fuselink give
 
 ## Features
 
+- Up to 50 files in one link, 1 GB in all (100 MB on Streamlit). Big files are encrypted and sent in small pieces
 - Links that last from 1 minute to 7 days, with an optional password and download limit
 - **Time capsule:** seal a file until a date you choose, up to 30 days ahead
 - **Blow it out:** blow into the microphone to destroy a file at once. The sound never leaves your device
+- Two cans of "Fizz" clink in the middle of the page when your file is uploaded
 - Secret messages, four matchbox designs and a QR code for every link
 - Live dashboard with countdowns, emoji reactions and a 7-day activity chart
 - Pictures are previewed after they are unlocked
@@ -98,7 +100,7 @@ flowchart LR
 | `backend/xray.py` | Shows the sender what is stored |
 | `backend/stats.py` | Dashboard totals and daily activity |
 | `backend/website.py`, `backend/web/` | Serves the website; its pages, styles and scripts |
-| `backend/web/effects.js`, `sound.js`, `designs.js`, `sides.js`, `blow.js` | Sparks and burning, sounds, matchbox artwork, side decorations, breath detection |
+| `backend/web/effects.js`, `sound.js`, `designs.js`, `sides.js`, `blow.js`, `cheers.js`, `bundle.js` | Zip packing, sparks and burning, sounds, matchbox artwork, side decorations, breath detection |
 | `backend/web/transport.js` | Sends requests to the backend, and adapts to hosts that remove headers |
 | `backend/web/crypto.js` | Encryption and decryption in the browser |
 | `backend/web/vendor/` | Bundled QR code library |
@@ -127,7 +129,7 @@ flowchart LR
 
 ## Third-party work
 
-QR Code Generator by Kazuhiko Arase (MIT licence) makes the QR codes. The Shrikhand and Hind fonts use the SIL Open Font License. Licence texts are next to the files. Flask, Boto3, Moto, pytest and Streamlit are installed from the requirements files.
+noble-hashes by Paul Miller (MIT licence) takes the SHA-256 fingerprint while a file is being encrypted. QR Code Generator by Kazuhiko Arase (MIT licence) makes the QR codes. The Shrikhand and Hind fonts use the SIL Open Font License. Licence texts are next to the files. Flask, Boto3, Moto, pytest and Streamlit are installed from the requirements files.
 
 ## Limits
 

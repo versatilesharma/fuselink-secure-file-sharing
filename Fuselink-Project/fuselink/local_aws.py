@@ -35,6 +35,7 @@ def configure(**extra):
         AWS_REGION="ap-south-1",
         AWS_DEFAULT_REGION="ap-south-1",
         AWS_MODE="simulated",  # shown honestly in X-ray mode
+        MOTO_S3_DEFAULT_KEY_BUFFER_SIZE=str(1024 * 1024),  # keep big files on disk
         TABLE_NAME="fuselink-files",
         BUCKET_NAME="fuselink-uploads",
         **extra,

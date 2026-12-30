@@ -123,6 +123,7 @@ Resources:
     Properties:
       Handler: delete_file.handler
       Timeout: 29
+      MemorySize: 1769  # more memory also means a faster processor
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref FilesTable }
         - S3CrudPolicy: { BucketName: !Ref UploadsBucket }
@@ -193,6 +194,7 @@ Resources:
     Properties:
       Handler: cleanup.handler
       Timeout: 300
+      MemorySize: 1769
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref FilesTable }
         - S3CrudPolicy: { BucketName: !Ref UploadsBucket }
