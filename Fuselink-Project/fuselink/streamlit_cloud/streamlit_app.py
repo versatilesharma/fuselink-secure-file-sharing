@@ -14,7 +14,7 @@ from pathlib import Path
 
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Fuselink-Project Final (2)" / "fuselink" / "streamlit_cloud"))
 
 # Optional. Without it, certificates can't be checked after the app restarts.
 try:
