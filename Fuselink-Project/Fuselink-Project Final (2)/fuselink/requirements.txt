@@ -1,0 +1,6 @@
+# Needed to run and test the project on a laptop.
+# AWS Lambda already includes boto3, so nothing is packaged for the cloud.
+boto3==1.45.9
+Flask==3.1.3
+moto[dynamodb,s3,server]==5.2.7
+pytest==9.1.1

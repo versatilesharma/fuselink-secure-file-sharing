@@ -1,0 +1,229 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Fuselink - secure serverless file sharing with auto-expiring links
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    CodeUri: backend/
+    MemorySize: 512
+    Timeout: 15
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref FilesTable
+        BUCKET_NAME: !Ref UploadsBucket
+
+Resources:
+  # ------------------------------------------------------------- storage
+  UploadsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET, POST]
+            AllowedOrigins: ["*"]
+            AllowedHeaders: ["*"]
+      LifecycleConfiguration:
+        Rules:
+          # Safety net in case the cleanup function ever stops working.
+          - Id: DeleteLeftovers
+            Status: Enabled
+            ExpirationInDays: 38  # 30 sealed + 7 burning + 1 spare
+
+  FilesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: file_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: file_id
+          KeyType: HASH
+
+  # ----------------------------------------------------------------- API
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+
+  # ----------------------------------------------------------- functions
+  CreateUploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: create_upload.handler
+      Policies:
+        - DynamoDBWritePolicy: { TableName: !Ref FilesTable }
+        - S3WritePolicy: { BucketName: !Ref UploadsBucket }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /api/files, Method: POST }
+
+  CompleteUploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: complete_upload.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref FilesTable }
+        - S3ReadPolicy: { BucketName: !Ref UploadsBucket }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/api/files/{file_id}/complete", Method: POST }
+
+  FileInfoFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: file_info.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FilesTable }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/api/files/{file_id}", Method: GET }
+
+  DownloadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: download.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref FilesTable }
+        - S3ReadPolicy: { BucketName: !Ref UploadsBucket }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/api/files/{file_id}/download", Method: POST }
+
+  ReactFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: react.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref FilesTable }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/api/files/{file_id}/react", Method: POST }
+
+  DeleteFileFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: delete_file.handler
+      Timeout: 29
+      MemorySize: 1769  # more memory also means a faster processor
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref FilesTable }
+        - S3CrudPolicy: { BucketName: !Ref UploadsBucket }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/api/files/{file_id}", Method: DELETE }
+
+  CertificateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: certificate.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FilesTable }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/api/files/{file_id}/certificate", Method: GET }
+
+  XrayFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: xray.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FilesTable }
+        - S3ReadPolicy: { BucketName: !Ref UploadsBucket }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/api/files/{file_id}/xray", Method: GET }
+
+  VerifyCertificateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: verify_certificate.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref FilesTable }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/api/certificates/verify", Method: POST }
+
+  StatsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: stats.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FilesTable }
+      Events:
+        Http:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /api/stats, Method: GET }
+
+  WebsiteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: website.handler
+      Events:
+        Home:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /, Method: GET }
+        Pages:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/{proxy+}", Method: GET }
+
+  CleanupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: cleanup.handler
+      Timeout: 300
+      MemorySize: 1769
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref FilesTable }
+        - S3CrudPolicy: { BucketName: !Ref UploadsBucket }
+      Events:
+        Every5Minutes:
+          Type: Schedule
+          Properties: { Schedule: rate(5 minutes) }
+
+  # ---------------------------------------------------------- monitoring
+  ServerErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The API returned 5 or more server errors in 5 minutes
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref Api
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  WebsiteUrl:
+    Description: Open this address in a browser
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
+  BucketName:
+    Description: Empty this bucket before deleting the stack
+    Value: !Ref UploadsBucket
